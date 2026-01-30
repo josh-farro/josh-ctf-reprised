@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Challenge 2 — Binary → Hex</title>
+  <link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Challenge 2 — Binary → Hex</h1>
+    <p><a href="../index.html">← Back to home</a></p>
+  </div>
+  <div class="card" style="padding:12px;margin:0">
+    <div><b>Session score</b>: <span id="score" class="mono">0</span> / 60</div>
+    <small>Hints deduct points • Flags verified locally by hash</small>
+  </div>
+</header>
+
+<div class="card">
+  
+    <p><b>Scenario:</b> Josh left you a raw binary value. Convert it to hexadecimal.</p>
+    <ol>
+  <li>Take the Unix epoch you computed in Challenge 1.</li>
+  <li>Convert the decimal epoch to binary.</li>
+  <li>Remove the <span class="mono">first 4 bits</span> and the <span class="mono">last 4 bits</span>.</li>
+  <li>Convert the remaining binary value to hexadecimal.</li>
+  <li>Submit the resulting hex as the flag.</li>
+</ol>
+    <p><b>Kali tools:</b> <span class="mono">python3</span>, <span class="mono">bc</span>.</p>
+    
+</div>
+
+<div class='card'><h3>Downloads</h3><ul><li><a class="mono" href="../files/"></a></li></ul></div>
+
+<div class="card">
+  <h3>Submit flag</h3>
+  <input id="flag" placeholder="flag{...}"/>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+    <button onclick="onSubmit()">Submit</button>
+    <button onclick="onHint(0)">Hint 1</button>
+    <button onclick="onHint(1)">Hint 2</button>
+  </div>
+  <p id="msg"></p>
+</div>
+
+<div class="card">
+  <h3>Upload proof screenshot</h3>
+  <p>Upload a screenshot showing your terminal output or steps. This is stored locally in your browser and will be included when you download your scorecard.</p>
+  <input id="shot" type="file" accept="image/*"/>
+  <p id="shotmsg"></p>
+</div>
+
+<script src="../assets/score.js"></script>
+<script>
+let CFG=null;
+async function loadCfg(){
+  const res = await fetch("../assets/config.json");
+  CFG = await res.json();
+  const state = JoshCTF.loadState();
+  state.points = JoshCTF.computePoints(CFG, state);
+  JoshCTF.saveState(state);
+  document.getElementById("score").textContent = state.points ?? 0;
+}
+async function onSubmit(){
+  const flag = document.getElementById("flag").value;
+  const r = await JoshCTF.submitFlag(CFG, "c2_hex", flag);
+  document.getElementById("msg").innerHTML = r.ok ? `<span class="badge ok">${r.msg}</span>` : `<span class="badge warn">${r.msg}</span>`;
+  document.getElementById("score").textContent = JoshCTF.loadState().points ?? 0;
+}
+function onHint(i){
+  const r = JoshCTF.useHint(CFG, "c2_hex", i);
+  if(!r.ok){
+    document.getElementById("msg").innerHTML = `<span class="badge warn">${r.msg}</span>`;
+    return;
+  }
+  document.getElementById("msg").innerHTML = `<span class="badge warn">-${r.cost} pts</span> ${r.msg}`;
+  document.getElementById("score").textContent = JoshCTF.loadState().points ?? 0;
+}
+loadCfg();
+</script>
+</body>
+</html>

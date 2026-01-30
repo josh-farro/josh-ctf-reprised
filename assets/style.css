@@ -1,0 +1,14 @@
+:root{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif; line-height:1.45;}
+body{max-width:980px;margin:0 auto;padding:24px;}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+a{color:inherit}
+.card{border:1px solid #ddd;border-radius:16px;padding:16px;margin:12px 0;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
+button{padding:10px 12px;border-radius:12px;border:1px solid #bbb;background:#fafafa;cursor:pointer}
+button:hover{background:#f0f0f0}
+input{padding:10px 12px;border-radius:12px;border:1px solid #bbb;width:100%}
+small{color:#555}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #bbb;font-size:12px}
+.ok{border-color:#1b7f3a;color:#1b7f3a}
+.warn{border-color:#a15c00;color:#a15c00}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}

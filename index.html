@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Josh's Mini CTF Lab (60 pts)</title>
+  <link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Josh's Mini CTF Lab <span class="badge mono">MAX 60 pts</span></h1>
+    <small>Designed by Josh • Solve using Kali Linux tools • Flags format: <span class="mono">flag{...}</span></small>
+  </div>
+  <div class="card" style="padding:12px;margin:0">
+    <div><b>Session score (local)</b>: <span id="score" class="mono">0</span> / 60</div>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="JoshCTF.resetSession(); location.reload();">Reset session</button>
+      <button onclick="downloadScorecard()">Download scorecard</button>
+    </div>
+  </div>
+</header>
+
+<div class="card">
+  <h2>How it works (no database)</h2>
+  <ul>
+    <li>Your score is tracked per browser session via <span class="mono">localStorage</span>.</li>
+    <li>Each hint deducts points; you can only use each hint once per session.</li>
+    <li>Flags are verified locally by comparing SHA-256 hashes (answers are not stored in HTML).</li>
+  </ul>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>1) OSINT → Unix Epoch</h3>
+    <p>Find Josh's birthdate via OSINT (with permission), then convert it to Unix epoch.</p>
+    <p><a href="challenges/1-epoch.html">Open challenge</a> • <span class="badge mono">10 pts</span></p>
+  </div>
+  <div class="card">
+    <h3>2) Binary → Hex</h3>
+    <p>Convert a binary value to hex. (Hint: it should match challenge 1.)</p>
+    <p><a href="challenges/2-binary-hex.html">Open challenge</a> • <span class="badge mono">10 pts</span></p>
+  </div>
+  <div class="card">
+    <h3>3) Caesar Cipher</h3>
+    <p>Decrypt a Caesar cipher. The shift is derived from the hex you got earlier.</p>
+    <p><a href="challenges/3-caesar.html">Open challenge</a> • <span class="badge mono">10 pts</span></p>
+  </div>
+  <div class="card">
+    <h3>4) Stego via EXIFTool</h3>
+    <p>Use <span class="mono">exiftool</span> to find the hidden flag in image metadata.</p>
+    <p><a href="challenges/4-exif.html">Open challenge</a> • <span class="badge mono">10 pts</span></p>
+  </div>
+  <div class="card">
+    <h3>5) Web Exploit (Local Python App)</h3>
+    <p>Run a purposely vulnerable local web app, exploit it, and retrieve the flag — no Docker needed.</p>
+    <p><a href="challenges/5-web.html">Open challenge</a> • <span class="badge mono">10 pts</span></p>
+  </div>
+  <div class="card">
+    <h3>6) Final: XOR Chain</h3>
+    <p>Recover the final flag from an XORed blob using values from earlier challenges.</p>
+    <p><a href="challenges/6-final.html">Open challenge</a> • <span class="badge mono">10 pts</span></p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Activity log</h2>
+  <div id="log"></div>
+</div>
+
+<script src="assets/score.js"></script>
+<script>
+let CFG = null;
+async function loadCfg() {
+  const res = await fetch("assets/config.json");
+  CFG = await res.json();
+}
+function render() {
+  const state = JoshCTF.loadState();
+  document.getElementById("score").textContent = state.points ?? 0;
+  const logEl = document.getElementById("log");
+  const rows = (state.log||[]).map(e => `<div class="mono"><small>${e.ts}</small> — ${e.msg}</div>`).join("");
+  logEl.innerHTML = rows || "<small>No actions yet.</small>";
+}
+function downloadScorecard() {
+  const state = JoshCTF.loadState();
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "josh-ctf-scorecard.json";
+  a.click();
+}
+(async ()=>{
+  await loadCfg();
+  const state = JoshCTF.loadState();
+  state.points = JoshCTF.computePoints(CFG, state);
+  JoshCTF.saveState(state);
+  render();
+})();
+</script>
+</body>
+</html>

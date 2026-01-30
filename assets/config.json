@@ -1,0 +1,80 @@
+{
+  "hashes": {
+    "c1_epoch": "ed1992c18e537e60bc7254c3935de4459b65db4ab0c1b0aa7e6d027b76e02c04",
+    "c2_hex": "917a533c51a5234cea4df2f6e1e163a8c0fc0e4876c6c01e80db5a4550a40835",
+    "c3_caesar": "4114349e550b76907c9bf23e2ed162f5511c130aa2b410a1f83b13c15c0fbec9",
+    "c4_exif": "ffa52b6194a4de9c7c6620c1049f9efe79655ecc0c0eb01310e6891e994b907d",
+    "c5_web": "b04736377e4218340df8b4ef031a4229d5bdd8a21a609d99e7b79d22b1e46e20",
+    "c6_final": "46aec6a7cfbaf8d0d5a39aa03e01f8c2e77fe490b7ad5c8931bd03fa78aa50ed"
+  },
+  "points": {
+    "c1_epoch": 10,
+    "c2_hex": 10,
+    "c3_caesar": 10,
+    "c4_exif": 10,
+    "c5_web": 10,
+    "c6_final": 10
+  },
+  "hints": {
+    "c1_epoch": [
+      {
+        "cost": 2,
+        "text": "OSINT means using publicly available information. Start with Josh\u2019s public profiles."
+      },
+      {
+        "cost": 3,
+        "text": "Look for a date formatted like November 14, 1999 (or 1999-11-14). Then convert it to epoch at 00:00:00 UTC."
+      }
+    ],
+    "c2_hex": [
+      {
+        "cost": 2,
+        "text": "Binary \u2192 decimal \u2192 hex. Output should be lowercase, no 0x."
+      },
+      {
+        "cost": 3,
+        "text": "A scripting language can do base conversion in one line."
+      }
+    ],
+    "c3_caesar": [
+      {
+        "cost": 2,
+        "text": "The shift comes from the last byte of your hex number."
+      },
+      {
+        "cost": 3,
+        "text": "Compute: int(last_two_hex_digits, 16) % 26."
+      }
+    ],
+    "c4_exif": [
+      {
+        "cost": 2,
+        "text": "Not all stego is visual \u2014 check metadata."
+      },
+      {
+        "cost": 3,
+        "text": "Use exiftool and look for UserComment or unusual tags."
+      }
+    ],
+    "c5_web": [
+      {
+        "cost": 2,
+        "text": "Part A: Run the local web app and retrieve the access token from flag.txt."
+      },
+      {
+        "cost": 3,
+        "text": "Part B: The portal uses an unsafe, SQL-style check. Think about making a condition evaluate true (SQL injection style)."
+      }
+    ],
+    "c6_final": [
+      {
+        "cost": 2,
+        "text": "XOR is reversible with the same key."
+      },
+      {
+        "cost": 3,
+        "text": "Key bytes = SHA-256(epoch_hex + str(shift)). XOR repeating across the blob."
+      }
+    ]
+  }
+}

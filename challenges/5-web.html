@@ -1,0 +1,145 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Challenge 5 — Web Exploit (Local App + Injection Layer)</title>
+  <link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Challenge 5 — Web Exploit (Local App + Injection Layer)</h1>
+    <p><a href="../index.html">← Back to home</a></p>
+  </div>
+  <div class="card" style="padding:12px;margin:0">
+    <div><b>Session score</b>: <span id="score" class="mono">0</span> / 60</div>
+    <small>Hints deduct points • Flags verified locally by hash</small>
+  </div>
+</header>
+
+<div class="card">
+  
+    <p><b>Scenario:</b> Josh built a “download center” that might have a security bug. Your goal is to retrieve <span class="mono">flag.txt</span>.</p>
+    <ol>
+      <li>Download <span class="mono">webapp.zip</span> and unzip it on Kali.</li>
+      <li>Run the local server using Python 3 (instructions inside the zip).</li>
+      <li>Exploit the app to read the flag and submit it.</li>
+    </ol>
+    <p><b>Kali tools:</b> <span class="mono">python3</span>, <span class="mono">curl</span>.</p>
+    
+</div>
+
+<div class='card'><h3>Downloads</h3><ul><li><a class="mono" href="../files/webapp.zip">webapp.zip</a></li></ul><p class="note">Note: Not every file named <span class="mono">flag.txt</span> contains a valid flag. The token must be obtained through the intended vulnerability.</p></div>
+
+<div class="card">
+  <h3>Part B — Admin Portal (Injection Logic)</h3>
+  <p><b>Scenario:</b> After investigating Josh’s download center, you found an “admin portal” used for internal access.</p>
+  <p>This portal performs an unsafe, SQL-style authentication check in the browser. There is no database here — the goal is to manipulate the logic.</p>
+
+  <h4>Step 1 — Unlock the portal</h4>
+  <p>Use the value you recovered from the local app’s <span class="mono">flag.txt</span> as the <b>access token</b> below.</p>
+  <input id="token" placeholder="access token from flag.txt"/>
+  <button onclick="unlockPortal()">Unlock</button>
+  <p id="tmsg"></p>
+
+  <div id="portal" style="display:none;margin-top:14px">
+    <h4>Step 2 — Bypass authentication</h4>
+    <p>Try to access the admin area without knowing a valid password by manipulating the input logic (SQL injection style).</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="u" placeholder="username"/>
+      <input id="p" placeholder="password"/>
+      <button onclick="tryLogin()">Login</button>
+    </div>
+    <p id="lmsg"></p>
+    <pre id="aflag" class="mono" style="display:none;white-space:pre-wrap"></pre>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Submit flag</h3>
+  <input id="flag" placeholder="flag{...}"/>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+    <button onclick="onSubmit()">Submit</button>
+    <button onclick="onHint(0)">Hint 1</button>
+    <button onclick="onHint(1)">Hint 2</button>
+  </div>
+  <p id="msg"></p>
+</div>
+
+<div class="card">
+  <h3>Upload proof screenshot</h3>
+  <p>Upload a screenshot showing your terminal output or steps. This is stored locally in your browser and will be included when you download your scorecard.</p>
+  <input id="shot" type="file" accept="image/*"/>
+  <p id="shotmsg"></p>
+</div>
+
+<script src="../assets/score.js"></script>
+<script>
+let CFG=null;
+async function loadCfg(){
+  const res = await fetch("../assets/config.json");
+  CFG = await res.json();
+  const state = JoshCTF.loadState();
+  state.points = JoshCTF.computePoints(CFG, state);
+  JoshCTF.saveState(state);
+  document.getElementById("score").textContent = state.points ?? 0;
+}
+async function onSubmit(){
+  const flag = document.getElementById("flag").value;
+  const r = await JoshCTF.submitFlag(CFG, "c5_web", flag);
+  document.getElementById("msg").innerHTML = r.ok ? `<span class="badge ok">${r.msg}</span>` : `<span class="badge warn">${r.msg}</span>`;
+  document.getElementById("score").textContent = JoshCTF.loadState().points ?? 0;
+}
+function onHint(i){
+  const r = JoshCTF.useHint(CFG, "c5_web", i);
+  if(!r.ok){
+    document.getElementById("msg").innerHTML = `<span class="badge warn">${r.msg}</span>`;
+    return;
+  }
+  document.getElementById("msg").innerHTML = `<span class="badge warn">-${r.cost} pts</span> ${r.msg}`;
+  document.getElementById("score").textContent = JoshCTF.loadState().points ?? 0;
+}
+loadCfg();
+const TOKEN_HASH = "07aa0dc8b785ee6359c1c08d2cda75a4026ed3200572ac02a31f0290aff5e84b";
+const ENC_FLAG_B64 = "79hPOuNMbnfLOeNwNUTmlyuH05E1y6OWLl/L0azlDFn8xkcp4VI=";
+const KEY_HEX = "89b42e5d982f021eae57972f462d82f274e6a6e55d94cae57131a4a5f396693a";
+
+async function unlockPortal(){
+  const t = (document.getElementById("token").value||"").trim();
+  const h = await sha256Hex(t);
+  const ok = (h === TOKEN_HASH);
+  const msg = document.getElementById("tmsg");
+  if(!ok){ msg.textContent = "Invalid token."; return; }
+  msg.textContent = "Portal unlocked.";
+  document.getElementById("portal").style.display = "block";
+}
+
+function decodeFlag(){
+  const key = Array.from(KEY_HEX.match(/../g)).map(x=>parseInt(x,16));
+  const enc = Uint8Array.from(atob(ENC_FLAG_B64), c=>c.charCodeAt(0));
+  const out = new Uint8Array(enc.length);
+  for(let i=0;i<enc.length;i++) out[i] = enc[i] ^ key[i%key.length];
+  return new TextDecoder().decode(out);
+}
+
+function tryLogin(){
+  const u = (document.getElementById("u").value||"");
+  const p = (document.getElementById("p").value||"");
+  // Intentionally unsafe check: SQL-style logic converted to JS eval.
+  // The quoting is fragile by design.
+  const secret = "p" + "@" + "ss" + "w" + "0" + "rd";
+  const expr = "('" + u + "'=='admin' && '" + p + "'=='" + secret + "')";
+  let ok = false;
+  try{ ok = !!eval(expr); }catch(e){ ok = false; }
+  const lmsg = document.getElementById("lmsg");
+  const out = document.getElementById("aflag");
+  if(!ok){ lmsg.textContent = "Access denied."; out.style.display="none"; return; }
+  lmsg.textContent = "Access granted.";
+  out.textContent = decodeFlag();
+  out.style.display = "block";
+}
+
+</script>
+</body>
+</html>

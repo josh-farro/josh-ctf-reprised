@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Challenge 1 — OSINT → Unix Epoch</title>
+  <link rel="stylesheet" href="../assets/style.css"/>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Challenge 1 — OSINT → Unix Epoch</h1>
+    <p><a href="../index.html">← Back to home</a></p>
+  </div>
+  <div class="card" style="padding:12px;margin:0">
+    <div><b>Session score</b>: <span id="score" class="mono">0</span> / 60</div>
+    <small>Hints deduct points • Flags verified locally by hash</small>
+  </div>
+</header>
+
+<div class="card">
+  
+    <p><b>Scenario:</b> You’re doing authorized OSINT on Find Josh’s anniversary date (May 28, 2024) using OSINT (public profile clues). Convert it to a Unix epoch timestamp (UTC) and submit the flag.</p>
+    <ol>
+      <li>Find Find Josh’s anniversary date (May 28, 2024) using OSINT (public profile clues). Convert it to a Unix epoch timestamp (UTC) and submit the flag.</p>
+    <p><small><b>Ethics:</b> Only do this on targets you have explicit permission to investigate.</small></p>
+    
+</div>
+
+
+
+<div class="card">
+  <h3>Submit flag</h3>
+  <input id="flag" placeholder="flag{...}"/>
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+    <button onclick="onSubmit()">Submit</button>
+    <button onclick="onHint(0)">Hint 1</button>
+    <button onclick="onHint(1)">Hint 2</button>
+  </div>
+  <p id="msg"></p>
+</div>
+
+<div class="card">
+  <h3>Upload proof screenshot</h3>
+  <p>Upload a screenshot showing your terminal output or steps. This is stored locally in your browser and will be included when you download your scorecard.</p>
+  <input id="shot" type="file" accept="image/*"/>
+  <p id="shotmsg"></p>
+</div>
+
+<script src="../assets/score.js"></script>
+<script>
+let CFG=null;
+async function loadCfg(){
+  const res = await fetch("../assets/config.json");
+  CFG = await res.json();
+  const state = JoshCTF.loadState();
+  state.points = JoshCTF.computePoints(CFG, state);
+  JoshCTF.saveState(state);
+  document.getElementById("score").textContent = state.points ?? 0;
+}
+async function onSubmit(){
+  const flag = document.getElementById("flag").value;
+  const r = await JoshCTF.submitFlag(CFG, "c1_epoch", flag);
+  document.getElementById("msg").innerHTML = r.ok ? `<span class="badge ok">${r.msg}</span>` : `<span class="badge warn">${r.msg}</span>`;
+  document.getElementById("score").textContent = JoshCTF.loadState().points ?? 0;
+}
+function onHint(i){
+  const r = JoshCTF.useHint(CFG, "c1_epoch", i);
+  if(!r.ok){
+    document.getElementById("msg").innerHTML = `<span class="badge warn">${r.msg}</span>`;
+    return;
+  }
+  document.getElementById("msg").innerHTML = `<span class="badge warn">-${r.cost} pts</span> ${r.msg}`;
+  document.getElementById("score").textContent = JoshCTF.loadState().points ?? 0;
+}
+loadCfg();
+</script>
+</body>
+</html>
